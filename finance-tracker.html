@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учет финансов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #151925;
+            --bg-card: #1a1f2e;
+            --bg-card-hover: #1f2536;
+            --text-primary: #e8eaed;
+            --text-secondary: #a8adb7;
+            --text-muted: #6b7280;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --success-dim: rgba(16, 185, 129, 0.1);
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f3f5;
+            --text-primary: #1a1f2e;
+            --text-secondary: #495057;
+            --text-muted: #868e96;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --success-dim: rgba(16, 185, 129, 0.15);
+            --border: rgba(0, 0, 0, 0.08);
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-card-hover);
+            transform: scale(1.05);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Stats Overview */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .stat-sublabel {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: cardFadeIn 0.4s ease;
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 32px var(--shadow);
+            border-color: var(--accent);
+        }
+
+        .project-card.paid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--success), #059669);
+        }
+
+        .project-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+        
+        .card-tag {
+            height: 4px;
+            width: 60px;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+        }
+
+        .card-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+        
+        .payment-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+        }
+        
+        .payment-toggle.paid {
+            background: var(--success);
+            border-radius: 6px;
+            padding: 2px;
+        }
+        
+        .payment-toggle.paid svg {
+            stroke: white;
+        }
+        
+        .payment-toggle:hover {
+            transform: scale(1.15);
+        }
+        
+        .payment-toggle:not(.paid):hover {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+        }
+        
+        /* Card Amount Section */
+        .card-amount-section {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .card-amount-main {
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-amount-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+        
+        .card-tax-info {
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .tax-row, .net-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tax-row:last-child, .net-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .tax-label, .net-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .tax-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+        }
+        
+        .net-row {
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--border);
+        }
+        
+        .net-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .net-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--success);
+        }
+        
+        .project-card.overdue {
+            border-left: 3px solid #ef4444;
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .card-amount {
+            font-size: 1.75rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .paid-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.75rem;
+            background: var(--success-dim);
+            color: var(--success);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox:hover {
+            border-color: var(--accent);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .form-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Groups Section */
+        .group-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            animation: cardFadeIn 0.4s ease;
+        }
+
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .group-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .group-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .group-stat {
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .group-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .group-stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .group-projects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .group-project-badge {
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Search */
+        .search-input {
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Selection mode */
+        .selection-toolbar {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            box-shadow: 0 8px 32px var(--shadow);
+            animation: slideUp 0.3s ease;
+            z-index: 100;
+        }
+
+        .selection-count {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .selection-toolbar {
+                left: 1rem;
+                right: 1rem;
+                transform: none;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>Учет финансов</h1>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
+                <button class="btn btn-primary" id="newProjectBtn">+ Новый проект</button>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Всего проектов</div>
+                <div class="stat-value" id="totalProjects">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Общая сумма</div>
+                <div class="stat-value" id="totalAmount">0 ₽</div>
+                <div class="stat-sublabel" id="totalTax">Налог: 0 ₽</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Оплачено</div>
+                <div class="stat-value" id="paidAmount">0 ₽</div>
+                <div class="stat-sublabel" id="paidCount">0 проектов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Ожидается</div>
+                <div class="stat-value" id="unpaidAmount">0 ₽</div>
+                <div class="stat-sublabel" id="unpaidCount">0 проектов</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="active">Активные</button>
+            <button class="tab" data-tab="history">История</button>
+            <button class="tab" data-tab="groups">Группы</button>
+        </div>
+
+        <div id="activeProjectsView">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;">
+                <h2 style="font-size: 1.3rem; font-weight: 700;">Активные проекты</h2>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Поиск...">
+                    <button class="btn btn-secondary btn-small" id="selectModeBtn">Выбрать</button>
+                </div>
+            </div>
+            <div class="cards-grid" id="projectsGrid"></div>
+        </div>
+
+        <div id="historyProjectsView" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;">
+                <h2 style="font-size: 1.3rem; font-weight: 700;">История оплат</h2>
+                <input type="text" id="searchInputHistory" class="search-input" placeholder="Поиск...">
+            </div>
+            <div class="cards-grid" id="historyGrid"></div>
+        </div>
+
+        <div id="groupsView" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.3rem; font-weight: 700;">Группы</h2>
+                <button class="btn btn-secondary btn-small" id="createGroupBtn">Создать группу</button>
+            </div>
+            <div id="groupsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Selection Toolbar -->
+    <div class="selection-toolbar" id="selectionToolbar" style="display: none;">
+        <span class="selection-count" id="selectionCount">0 выбрано</span>
+        <button class="btn btn-primary btn-small" id="createGroupFromSelection">Создать группу</button>
+        <button class="btn btn-secondary btn-small" id="cancelSelection">Отмена</button>
+    </div>
+
+    <!-- Project Modal -->
+    <div class="modal" id="projectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Новый проект</h2>
+                <button class="close-btn" id="closeModal">✕</button>
+            </div>
+            <form id="projectForm">
+                <div class="form-group">
+                    <label class="form-label">Название проекта</label>
+                    <input type="text" class="form-input" id="projectName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Описание</label>
+                    <textarea class="form-textarea" id="projectDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Сумма (₽)</label>
+                    <input type="number" class="form-input" id="projectAmount" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Дата создания</label>
+                    <input type="date" class="form-input" id="projectCreatedDate" readonly style="background: var(--bg-primary); cursor: not-allowed;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Дата оплаты клиентом</label>
+                    <input type="date" class="form-input" id="projectDate" required>
+                </div>
+                <div class="form-group">
+                    <div class="form-checkbox-group">
+                        <input type="checkbox" class="form-checkbox" id="projectPaid">
+                        <label class="form-label" style="margin: 0;">Оплата получена</label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Group Modal -->
+    <div class="modal" id="groupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Создать группу</h2>
+                <button class="close-btn" id="closeGroupModal">✕</button>
+            </div>
+            <form id="groupForm">
+                <div class="form-group">
+                    <label class="form-label">Название группы</label>
+                    <input type="text" class="form-input" id="groupName" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Создать</button>
+                    <button type="button" class="btn btn-secondary" id="cancelGroupBtn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let projects = JSON.parse(localStorage.getItem('financeProjects')) || [];
+        let groups = JSON.parse(localStorage.getItem('financeGroups')) || [];
+        let currentEditId = null;
+        let selectionMode = false;
+        let selectedProjects = new Set();
+
+        // Theme
+        const theme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        updateThemeIcon();
+
+        function updateThemeIcon() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const btn = document.getElementById('themeToggle');
+            btn.innerHTML = isDark ? 
+                `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>` :
+                `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon();
+        });
+
+        // Tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const tabName = tab.dataset.tab;
+                document.getElementById('activeProjectsView').style.display = tabName === 'active' ? 'block' : 'none';
+                document.getElementById('historyProjectsView').style.display = tabName === 'history' ? 'block' : 'none';
+                document.getElementById('groupsView').style.display = tabName === 'groups' ? 'block' : 'none';
+                
+                if (tabName === 'active') {
+                    renderProjects();
+                } else if (tabName === 'history') {
+                    renderHistory();
+                } else if (tabName === 'groups') {
+                    renderGroups();
+                }
+                
+                exitSelectionMode();
+            });
+        });
+
+        // Modal controls
+        const projectModal = document.getElementById('projectModal');
+        const groupModal = document.getElementById('groupModal');
+
+        document.getElementById('newProjectBtn').addEventListener('click', () => {
+            currentEditId = null;
+            document.getElementById('modalTitle').textContent = 'Новый проект';
+            document.getElementById('projectForm').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('projectCreatedDate').value = today;
+            projectModal.classList.add('active');
+        });
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            projectModal.classList.remove('active');
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            projectModal.classList.remove('active');
+        });
+
+        document.getElementById('createGroupBtn').addEventListener('click', () => {
+            groupModal.classList.add('active');
+        });
+
+        document.getElementById('closeGroupModal').addEventListener('click', () => {
+            groupModal.classList.remove('active');
+        });
+
+        document.getElementById('cancelGroupBtn').addEventListener('click', () => {
+            groupModal.classList.remove('active');
+        });
+
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) {
+                projectModal.classList.remove('active');
+            }
+        });
+        
+        groupModal.addEventListener('click', (e) => {
+            if (e.target === groupModal) {
+                groupModal.classList.remove('active');
+            }
+        });
+
+        // Project form submission
+        const projectForm = document.getElementById('projectForm');
+        
+        projectForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nameValue = document.getElementById('projectName').value.trim();
+            const amountValue = document.getElementById('projectAmount').value;
+            const dateValue = document.getElementById('projectDate').value;
+            
+            if (!nameValue || !amountValue || !dateValue) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+            
+            const project = {
+                id: currentEditId || Date.now(),
+                name: nameValue,
+                description: document.getElementById('projectDescription').value.trim(),
+                amount: parseFloat(amountValue),
+                createdDate: currentEditId ? (projects.find(p => p.id === currentEditId)?.createdDate || new Date().toISOString().split('T')[0]) : new Date().toISOString().split('T')[0],
+                paymentDate: dateValue,
+                paid: document.getElementById('projectPaid').checked
+            };
+
+            if (currentEditId) {
+                const index = projects.findIndex(p => p.id === currentEditId);
+                if (index !== -1) {
+                    projects[index] = project;
+                }
+            } else {
+                projects.push(project);
+            }
+
+            saveProjects();
+            renderProjects();
+            renderHistory();
+            updateStats();
+            projectModal.classList.remove('active');
+            projectForm.reset();
+            currentEditId = null;
+        });
+
+        // Group form submission
+        document.getElementById('groupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const groupNameValue = document.getElementById('groupName').value.trim();
+            
+            if (!groupNameValue) {
+                alert('Пожалуйста, введите название группы');
+                return;
+            }
+            
+            if (selectedProjects.size === 0) {
+                alert('Пожалуйста, выберите хотя бы один проект для группы');
+                return;
+            }
+            
+            const group = {
+                id: Date.now(),
+                name: groupNameValue,
+                projectIds: Array.from(selectedProjects)
+            };
+
+            groups.push(group);
+            saveGroups();
+            groupModal.classList.remove('active');
+            document.getElementById('groupForm').reset();
+            exitSelectionMode();
+        });
+
+        // Selection mode
+        document.getElementById('selectModeBtn').addEventListener('click', () => {
+            selectionMode = true;
+            selectedProjects.clear();
+            renderProjects();
+            document.getElementById('selectionToolbar').style.display = 'flex';
+        });
+
+        document.getElementById('cancelSelection').addEventListener('click', exitSelectionMode);
+
+        document.getElementById('createGroupFromSelection').addEventListener('click', () => {
+            if (selectedProjects.size > 0) {
+                groupModal.classList.add('active');
+            }
+        });
+
+        function exitSelectionMode() {
+            selectionMode = false;
+            selectedProjects.clear();
+            renderProjects();
+            document.getElementById('selectionToolbar').style.display = 'none';
+        }
+        
+        function getColorFromName(name) {
+            // Генерируем хеш из названия
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            
+            // Набор приятных цветов
+            const colors = [
+                '#3b82f6', // синий
+                '#8b5cf6', // фиолетовый
+                '#ec4899', // розовый
+                '#f59e0b', // оранжевый
+                '#10b981', // зелёный
+                '#06b6d4', // бирюзовый
+                '#f97316', // ярко-оранжевый
+                '#a855f7', // светло-фиолетовый
+                '#14b8a6', // teal
+                '#6366f1', // индиго
+                '#ef4444', // красный
+                '#eab308'  // жёлтый
+            ];
+            
+            // Выбираем цвет на основе хеша
+            const index = Math.abs(hash) % colors.length;
+            return colors[index];
+        }
+
+        // Render functions
+        function renderProjects(searchQuery = '') {
+            const grid = document.getElementById('projectsGrid');
+            const activeProjects = projects.filter(p => !p.paid);
+            
+            let filteredProjects = activeProjects;
+            if (searchQuery) {
+                filteredProjects = activeProjects.filter(p => 
+                    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()))
+                );
+            }
+            
+            if (filteredProjects.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="9" y1="9" x2="15" y2="9"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="empty-state-text">${searchQuery ? 'Ничего не найдено' : 'Нет активных проектов'}</div>
+                        ${!searchQuery ? '<button class="btn btn-primary" onclick="document.getElementById(\'newProjectBtn\').click()">Создать первый проект</button>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedProjects = [...filteredProjects].sort((a, b) => {
+                const dateA = new Date(a.paymentDate || a.date);
+                const dateB = new Date(b.paymentDate || b.date);
+                return dateA - dateB;
+            });
+            
+            grid.innerHTML = sortedProjects.map(project => {
+                const tax = project.amount * 0.06;
+                const netAmount = project.amount - tax;
+                const paymentDate = project.paymentDate || project.date;
+                const createdDate = project.createdDate || project.date;
+                const isOverdue = new Date(paymentDate) < new Date();
+                
+                return `
+                <div class="project-card ${project.paid ? 'paid' : ''} ${isOverdue ? 'overdue' : ''} ${selectedProjects.has(project.id) ? 'selected' : ''}" 
+                     data-id="${project.id}"
+                     data-selectable="${selectionMode}">
+                    <div class="card-header">
+                        <div style="flex: 1;">
+                            <div class="card-title">${project.name}</div>
+                            <div class="card-tag" style="background: ${getColorFromName(project.name)};"></div>
+                            <div class="card-date" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Создано: ${formatDate(createdDate)}</div>
+                        </div>
+                        ${!selectionMode ? `
+                        <div class="card-actions">
+                            <button class="icon-btn payment-toggle ${project.paid ? 'paid' : ''}" 
+                                    data-action="toggle-payment"
+                                    data-project-id="${project.id}"
+                                    title="${project.paid ? 'Отменить оплату' : 'Отметить как оплачено'}">
+                                ${project.paid ? 
+                                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' :
+                                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="3"></rect></svg>'
+                                }
+                            </button>
+                            <button class="icon-btn" 
+                                    data-action="edit"
+                                    data-project-id="${project.id}"
+                                    title="Редактировать">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button class="icon-btn" 
+                                    data-action="delete"
+                                    data-project-id="${project.id}"
+                                    title="Удалить">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ${project.description ? `<div class="card-description">${project.description}</div>` : ''}
+                    
+                    <div class="card-amount-section">
+                        <div class="card-amount-main">
+                            <div class="card-amount-label">Сумма</div>
+                            <div class="card-amount">${formatAmount(project.amount)} ₽</div>
+                        </div>
+                        <div class="card-tax-info">
+                            <div class="net-row">
+                                <span class="net-label">К получению</span>
+                                <span class="net-value">${formatAmount(netAmount)} ₽</span>
+                            </div>
+                            <div class="tax-row">
+                                <span class="tax-label">Налог (6%)</span>
+                                <span class="tax-value">-${formatAmount(tax)} ₽</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="payment-deadline ${isOverdue ? 'overdue' : ''}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--bg-primary); border-radius: 8px; flex: 1;">
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Оплата до:</span>
+                            <span style="font-size: 0.85rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: ${isOverdue ? '#ef4444' : 'var(--text-primary)'};">${formatDate(paymentDate)}</span>
+                        </div>
+                        ${selectionMode ? `
+                        <div class="checkbox" style="background: ${selectedProjects.has(project.id) ? 'var(--accent)' : 'transparent'}; border-color: ${selectedProjects.has(project.id) ? 'var(--accent)' : 'var(--border)'};">
+                            ${selectedProjects.has(project.id) ? '✓' : ''}
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            }).join('');
+
+            if (selectionMode) {
+                document.getElementById('selectionCount').textContent = `${selectedProjects.size} выбрано`;
+            }
+        }
+        
+        function renderHistory(searchQuery = '') {
+            const grid = document.getElementById('historyGrid');
+            const paidProjects = projects.filter(p => p.paid);
+            
+            let filteredProjects = paidProjects;
+            if (searchQuery) {
+                filteredProjects = paidProjects.filter(p => 
+                    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()))
+                );
+            }
+            
+            if (filteredProjects.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="empty-state-text">${searchQuery ? 'Ничего не найдено' : 'История оплат пуста'}</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedProjects = [...filteredProjects].sort((a, b) => {
+                const dateA = new Date(a.paidDate || a.paymentDate || a.date);
+                const dateB = new Date(b.paidDate || b.paymentDate || b.date);
+                return dateB - dateA;
+            });
+            
+            grid.innerHTML = sortedProjects.map(project => {
+                const tax = project.amount * 0.06;
+                const netAmount = project.amount - tax;
+                const paidDate = project.paidDate || project.paymentDate || project.date;
+                
+                return `
+                <div class="project-card paid" 
+                     data-id="${project.id}">
+                    <div class="card-header">
+                        <div style="flex: 1;">
+                            <div class="card-title">${project.name}</div>
+                            <div class="card-tag" style="background: ${getColorFromName(project.name)};"></div>
+                            <div class="card-date" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Оплачено: ${formatDate(paidDate)}</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="icon-btn payment-toggle paid" 
+                                    data-action="toggle-payment"
+                                    data-project-id="${project.id}"
+                                    title="Вернуть в активные">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
+                            <button class="icon-btn" 
+                                    data-action="delete"
+                                    data-project-id="${project.id}"
+                                    title="Удалить">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    ${project.description ? `<div class="card-description">${project.description}</div>` : ''}
+                    
+                    <div class="card-amount-section">
+                        <div class="card-amount-main">
+                            <div class="card-amount-label">Сумма</div>
+                            <div class="card-amount">${formatAmount(project.amount)} ₽</div>
+                        </div>
+                        <div class="card-tax-info">
+                            <div class="net-row">
+                                <span class="net-label">Получено</span>
+                                <span class="net-value">${formatAmount(netAmount)} ₽</span>
+                            </div>
+                            <div class="tax-row">
+                                <span class="tax-label">Налог (6%)</span>
+                                <span class="tax-value">-${formatAmount(tax)} ₽</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('groupsContainer');
+            
+            if (groups.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="empty-state-text">Нет созданных групп</div>
+                        <button class="btn btn-primary" onclick="document.getElementById('selectModeBtn').click(); document.querySelector('[data-tab=\\'active\\']').click();">Создать группу</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = groups.map(group => {
+                const groupProjects = projects.filter(p => group.projectIds.includes(p.id));
+                const totalAmount = groupProjects.reduce((sum, p) => sum + p.amount, 0);
+                const tax = totalAmount * 0.06;
+                const netAmount = totalAmount - tax;
+
+                return `
+                    <div class="group-card">
+                        <div class="group-header">
+                            <h3 class="group-title">${group.name}</h3>
+                            <button class="icon-btn" data-action="delete-group" data-group-id="${group.id}" title="Удалить группу">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="group-stats">
+                            <div class="group-stat">
+                                <div class="group-stat-label">Проектов</div>
+                                <div class="group-stat-value">${groupProjects.length}</div>
+                            </div>
+                            <div class="group-stat">
+                                <div class="group-stat-label">Общая сумма</div>
+                                <div class="group-stat-value">${formatAmount(totalAmount)} ₽</div>
+                            </div>
+                            <div class="group-stat">
+                                <div class="group-stat-label">Налог (6%)</div>
+                                <div class="group-stat-value" style="color: var(--text-secondary);">${formatAmount(tax)} ₽</div>
+                            </div>
+                            <div class="group-stat">
+                                <div class="group-stat-label">К получению</div>
+                                <div class="group-stat-value" style="color: var(--success);">${formatAmount(netAmount)} ₽</div>
+                            </div>
+                        </div>
+                        <div class="group-projects">
+                            ${groupProjects.map(p => `
+                                <div class="group-project-badge">${p.name} • ${formatAmount(p.amount)} ₽</div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const totalAmount = projects.reduce((sum, p) => sum + p.amount, 0);
+            const totalTax = totalAmount * 0.06;
+            const paidProjects = projects.filter(p => p.paid);
+            const paidAmount = paidProjects.reduce((sum, p) => sum + p.amount, 0);
+            const unpaidProjects = projects.filter(p => !p.paid);
+            const unpaidAmount = unpaidProjects.reduce((sum, p) => sum + p.amount, 0);
+
+            document.getElementById('totalProjects').textContent = projects.length;
+            document.getElementById('totalAmount').textContent = formatAmount(totalAmount) + ' ₽';
+            document.getElementById('totalTax').textContent = `Налог: ${formatAmount(totalTax)} ₽`;
+            document.getElementById('paidAmount').textContent = formatAmount(paidAmount) + ' ₽';
+            document.getElementById('paidCount').textContent = `${paidProjects.length} проектов`;
+            document.getElementById('unpaidAmount').textContent = formatAmount(unpaidAmount) + ' ₽';
+            document.getElementById('unpaidCount').textContent = `${unpaidProjects.length} проектов`;
+        }
+
+        // Helper functions
+        function editProject(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            currentEditId = id;
+            document.getElementById('modalTitle').textContent = 'Редактировать проект';
+            document.getElementById('projectName').value = project.name;
+            document.getElementById('projectDescription').value = project.description || '';
+            document.getElementById('projectAmount').value = project.amount;
+            document.getElementById('projectCreatedDate').value = project.createdDate || project.date || new Date().toISOString().split('T')[0];
+            document.getElementById('projectDate').value = project.paymentDate || project.date;
+            document.getElementById('projectPaid').checked = project.paid;
+            projectModal.classList.add('active');
+        }
+
+        function deleteProject(id) {
+            if (confirm('Удалить этот проект?')) {
+                projects = projects.filter(p => p.id !== id);
+                
+                groups = groups.map(g => ({
+                    ...g,
+                    projectIds: g.projectIds.filter(pid => pid !== id)
+                }));
+                
+                saveProjects();
+                saveGroups();
+                renderProjects();
+                renderHistory();
+                updateStats();
+            }
+        }
+
+        function deleteGroup(id) {
+            if (confirm('Удалить эту группу?')) {
+                groups = groups.filter(g => g.id !== id);
+                saveGroups();
+                renderGroups();
+            }
+        }
+        
+        function togglePayment(id) {
+            const project = projects.find(p => p.id === id);
+            if (project) {
+                project.paid = !project.paid;
+                if (project.paid) {
+                    project.paidDate = new Date().toISOString().split('T')[0];
+                }
+                saveProjects();
+                renderProjects();
+                renderHistory();
+                updateStats();
+            }
+        }
+        
+        function toggleProjectSelection(id) {
+            if (selectedProjects.has(id)) {
+                selectedProjects.delete(id);
+            } else {
+                selectedProjects.add(id);
+            }
+            renderProjects();
+        }
+
+        function formatAmount(amount) {
+            return new Intl.NumberFormat('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return new Intl.DateTimeFormat('ru-RU', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            }).format(date);
+        }
+
+        function saveProjects() {
+            localStorage.setItem('financeProjects', JSON.stringify(projects));
+        }
+
+        function saveGroups() {
+            localStorage.setItem('financeGroups', JSON.stringify(groups));
+        }
+
+        // Event delegation
+        document.addEventListener('click', function(e) {
+            const button = e.target.closest('[data-action]');
+            if (!button) {
+                const card = e.target.closest('.project-card[data-selectable="true"]');
+                if (card && selectionMode) {
+                    const projectId = parseInt(card.dataset.id);
+                    toggleProjectSelection(projectId);
+                }
+                return;
+            }
+            
+            e.stopPropagation();
+            
+            const action = button.dataset.action;
+            const projectId = parseInt(button.dataset.projectId);
+            const groupId = parseInt(button.dataset.groupId);
+            
+            if (action === 'toggle-payment') {
+                togglePayment(projectId);
+            } else if (action === 'edit') {
+                editProject(projectId);
+            } else if (action === 'delete') {
+                deleteProject(projectId);
+            } else if (action === 'delete-group') {
+                deleteGroup(groupId);
+            }
+        });
+
+        // Search handlers
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderProjects(e.target.value);
+        });
+        
+        document.getElementById('searchInputHistory').addEventListener('input', (e) => {
+            renderHistory(e.target.value);
+        });
+
+        // Initialize
+        renderProjects();
+        updateStats();
+    </script>
+</body>
+</html>
